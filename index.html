@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <title>Agendamento | Dantas Cortes</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101010; --panel:#1b1b1b; --line:#333; --muted:#aaa; --accent:#d6a85f; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:28px 16px; background:radial-gradient(circle at top,#29231b 0,#101010 42%); color:#f7f7f7; font-family:Arial,Helvetica,sans-serif; }
+    .wrap { width:100%; max-width:480px; margin:0 auto; }
+    .card { background:rgba(27,27,27,.97); border:1px solid var(--line); border-radius:20px; padding:28px 22px; box-shadow:0 18px 55px #0008; }
+    .brand { text-align:center; margin-bottom:25px; }
+    .mark { width:54px; height:54px; margin:0 auto 13px; display:grid; place-items:center; border:1px solid var(--accent); border-radius:50%; color:var(--accent); font-size:24px; font-weight:700; }
+    h1 { margin:0; font-size:27px; letter-spacing:2px; }
+    .sub { margin:9px 0 0; color:var(--muted); font-size:14px; }
+    .rule { height:1px; background:var(--line); margin:22px 0; }
+    label { display:block; margin:17px 0 8px; font-size:14px; font-weight:700; }
+    input, select { width:100%; min-height:49px; border:1px solid #414141; border-radius:10px; padding:0 13px; background:#111; color:#fff; font-size:16px; outline:none; }
+    input:focus, select:focus { border-color:var(--accent); }
+    input::placeholder { color:#777; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    button { width:100%; min-height:52px; margin-top:24px; border:0; border-radius:11px; background:var(--accent); color:#17120a; font-size:16px; font-weight:800; cursor:pointer; }
+    button:active { transform:scale(.99); }
+    .hint { color:var(--muted); font-size:12px; line-height:1.5; margin:12px 2px 0; }
+    .address { text-align:center; color:#c9c9c9; font-size:13px; line-height:1.6; margin-top:19px; }
+    .address strong { color:#fff; }
+    .error { display:none; color:#ffb4a9; font-size:13px; margin-top:10px; }
+    @media(max-width:360px) { .grid { grid-template-columns:1fr; gap:0; } .card { padding:24px 17px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <header class="brand">
+        <div class="mark">DC</div>
+        <h1>DANTAS CORTES</h1>
+        <p class="sub">Seu próximo corte começa aqui.</p>
+      </header>
+      <div class="rule"></div>
+
+      <form id="bookingForm">
+        <label for="name">Seu nome</label>
+        <input id="name" name="name" type="text" placeholder="Digite seu nome completo" autocomplete="name" required>
+
+        <label for="cut">Qual serviço deseja?</label>
+        <select id="cut" name="cut" required>
+          <option value="" disabled selected>Selecione o serviço</option>
+          <option>Degradê</option>
+          <option>Corte social</option>
+          <option>Corte americano</option>
+          <option>Corte tradicional</option>
+          <option>Corte + barba</option>
+          <option>Outro estilo de corte</option>
+        </select>
+
+        <div class="grid">
+          <div>
+            <label for="date">Dia desejado</label>
+            <input id="date" name="date" type="date" required>
+          </div>
+          <div>
+            <label for="time">Horário desejado</label>
+            <select id="time" name="time" required>
+              <option value="" disabled selected>Escolha</option>
+              <option>14:00</option><option>14:30</option>
+              <option>15:00</option><option>15:30</option>
+              <option>16:00</option><option>16:30</option>
+              <option>17:00</option><option>17:30</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="hint">Atendimento de segunda a sábado, das 14h às 18h. O horário será confirmado pelo barbeiro no WhatsApp.</p>
+        <p class="error" id="error">Escolha uma data de segunda a sábado.</p>
+        <button type="submit">Enviar agendamento pelo WhatsApp</button>
+      </form>
+
+      <div class="address">
+        <strong>Dantas Cortes</strong><br>
+        Rua Professor Acácio de Paula Ferreira, nº 972C<br>
+        São Paulo – SP
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('bookingForm');
+    const dateInput = document.getElementById('date');
+    const error = document.getElementById('error');
+    const today = new Date();
+    const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+    dateInput.min = localToday;
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const cut = document.getElementById('cut').value;
+      const date = dateInput.value;
+      const time = document.getElementById('time').value;
+
+      if (!name || !cut || !date || !time) return;
+      const [year, month, day] = date.split('-').map(Number);
+      const chosenDate = new Date(year, month - 1, day);
+      const weekday = chosenDate.getDay();
+
+      if (weekday === 0) {
+        error.style.display = 'block';
+        return;
+      }
+      error.style.display = 'none';
+
+      const formattedDate = chosenDate.toLocaleDateString('pt-BR');
+      const message =
+        'Olá! Gostaria de solicitar um agendamento na Dantas Cortes.%0A%0A' +
+        '*Nome:* ' + encodeURIComponent(name) + '%0A' +
+        '*Serviço:* ' + encodeURIComponent(cut) + '%0A' +
+        '*Data desejada:* ' + encodeURIComponent(formattedDate) + '%0A' +
+        '*Horário desejado:* ' + encodeURIComponent(time) + '%0A%0A' +
+        'Aguardo a confirmação. Obrigado(a)!';
+
+      window.location.href = 'https://wa.me/5511986798883?text=' + message;
+    });
+  </script>
+</body>
+</html>
